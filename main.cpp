@@ -1,162 +1,92 @@
 #include <iostream>
 using namespace std;
 
-
-class Node {
-public:
+struct Node {
     int value;
-    Node* prev;
-    Node* next;
+    Node* left;
+    Node* right;
 
-    Node(int value) {
-        this->value = value;
-        prev = nullptr;
-        next = nullptr;
+    Node(int v) {
+        value = v;
+        left =nullptr;
+        right = nullptr;
     }
+
 };
 
-void makeList(Node*& head, Node*& tail) {
-    head, tail = nullptr;
-
+Node* createTree() {
     int value;
     cin >> value;
+    if (value == 0) return nullptr;
 
-    if (!value) {
-        return;
-    }
-    head = new Node(value);
-    Node* cur = head;
-    cin >> value;
-
-    while (value) {
-        Node* temp = new Node(value);
-        temp->prev = cur;
-        cur->next = temp;
-        cur = cur->next;
-        cin >> value;
-    }
-    tail = cur;
+    Node* root = new Node(value);
+    root->left = createTree();
+    root->right = createTree();
+    return root;
 }
 
-
-Node* deleteByValue(Node* head, int key) {
-    if (!head) return nullptr;
-    Node* cur = head;
-
-    while (cur && cur->value != key) {
-        cur = cur->next;
-    }
-
-    if (!cur) {
-        cout << "Key not found" << endl;
-        return nullptr;
-    }
-
-    if (!cur->prev) {
-        head = cur->next;
-        if (head) head->prev = nullptr;
-    }
-
-    else if (!cur->next) {
-        cur->prev->next = nullptr;
-    }
-    else {
-        cur->prev->next = cur->next;
-        cur->next->prev = cur->prev;
-    }
-    delete cur;
-    return head;
+// left -> root -> right
+void inorderTraversal(Node* root) {
+    if (root == nullptr) return;
+    inorderTraversal(root->left);
+    cout << root->value << " ";
+    inorderTraversal(root->right);
 }
 
-void inputAfter(Node*& head, int key, int newvalue) {
-    Node* cur = head;
-    while (cur) {
-        if (cur->value == key) {
-            Node* newNode = new Node(newvalue);
-            newNode->next = cur->next;
-            newNode->prev = cur;
-
-            if (cur->next) cur->next->prev = newNode;
-
-            cur->next = newNode;
-            return;
-
-        }
-        cur = cur->next;
-    }
-    cout << "Element with key not found" << endl;
-}
-
-void inputBefore(Node*& head, int key, int newvalue) {
-    Node* cur = head;
-    while (cur) {
-        if (cur->value == key) {
-            Node* newNode = new Node(newvalue);
-            newNode->next = cur;
-            newNode->prev = cur->prev;
-
-            if (cur->prev) cur->prev->next = newNode;
-            else head = newNode;
-
-            cur->prev = newNode;
-            return;
-        }
-        cur = cur->next;
-    }
-    cout << "Element with key not found" << endl;
-}
-
-void printListFromHead(Node* head) {
-    Node* cur = head;
-    while (cur != nullptr) {
-
-        cout << cur->value << " ";
-        cur = cur->next;
-    }
-}
-
-bool Symetry(Node* head, Node* tail) {
-    Node* curL = head;
-    Node* curR = tail;
-    while (curL != curR && curR->next != curL) {
-        if (curL->value != curR->value) return false;
-        curL = curL->next;
-        curR = curR->prev;
-}
-    return true;
+//  left -> right -> root
+void reverseOrderTraversal(Node* root) {
+    if (root == nullptr) return;
+    reverseOrderTraversal(root->left);
+    reverseOrderTraversal(root->right);
+    cout << root->value << " ";
 }
 
 
 
-int main()
-{
-    Node* head = new Node(0);
-    Node* tail = new Node(0);
+bool isMirror(Node* t1, Node* t2) {
+    if (t1 == nullptr && t2 == nullptr) return true;
+    if (t1 == nullptr || t2 == nullptr) return false;
+    return (t1->value == t2->value &&
+            isMirror(t1->left, t2->right) &&
+            isMirror(t1->right, t2->left));
+}
 
-    cout << "Enter number, or 0 to stop: " ;
-    makeList(head, tail);
+bool isSymmetric(Node* root) {
+    if (root == nullptr) return true;
+    return isMirror(root->left, root->right);
+}
 
-    cout <<"\n" << "Your list: " ;
-    printListFromHead(head);
-    cout << endl;
 
-    if (Symetry(head, tail)) {
-        cout << "List is symmetric" << endl;
-    }
-    else {
-        cout << "List is not symmetric" << endl;
-    }
+int treeHeight (Node* root) {
+    if (!root) return 0;
+    int left_deep = treeHeight(root->left);
+    int right_deep = treeHeight(root->right);
 
-    inputAfter(head, 2 , 10);
-    cout << "List after insert :" << endl;
-    printListFromHead(head);
-    cout << endl;
+    return 1+ max(left_deep, right_deep);
+}
 
-    inputBefore(head, 2 , 20);
-    cout << "List before insert :" << endl;
-    printListFromHead(head);
-    cout << endl;
+int findMax(Node* root) {
+    if (root == nullptr) return 0;
+
+    int leftmax = findMax(root->left);
+    int rightmax = findMax(root->right);
+    return max(root->value, max(leftmax, rightmax));
+}
+
+
+int main() {
+    cout << "enter value of node:\n";
+    Node* root = createTree();
+
+    cout << "\nInorder (Left -> Root -> Right): ";
+    inorderTraversal(root);
+
+    cout << "\nReverse Order (Left -> Right -> Root): ";
+    reverseOrderTraversal(root);
+
+    cout << "\n\nIs Symmetric? " << (isSymmetric(root) ? "Yes" : "No") << endl;
+    cout << "Tree Height: " << treeHeight(root) << endl;
+    cout << "Max Element: " << findMax(root) << endl;
 
     return 0;
-
 }
